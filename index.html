@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>国家試験対策アプリ【AED限定】</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Kaku Gothic Pro', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            margin: 20px 30px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .quiz-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .question-box {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .options {
+            list-style: none;
+        }
+
+        .option {
+            background: white;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            transform: translateX(5px);
+        }
+
+        .option-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.correct {
+            border-color: #4caf50;
+            background: #e8f5e9;
+        }
+
+        .option.correct .option-number {
+            background: #4caf50;
+        }
+
+        .option.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .option.incorrect .option-number {
+            background: #f44336;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explanation h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .explanation p {
+            color: #856404;
+            line-height: 1.6;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result-screen {
+            text-align: center;
+            padding: 40px 20px;
+            display: none;
+        }
+
+        .result-screen.show {
+            display: block;
+        }
+
+        .result-score {
+            font-size: 72px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .result-message {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .result-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚑 国家試験対策アプリ【ただしAEDの問題のみ】</h1>
+            <div class="subtitle">自動体外式除細動器の問題に特化した学習ツール</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <div id="quizScreen">
+                <div class="quiz-info">
+                    <span id="questionCounter">問題 1/15</span>
+                    <span id="score">正解数: 0</span>
+                </div>
+
+                <div class="question-box">
+                    <div class="question-title" id="questionText"></div>
+                    <ul class="options" id="optionsList"></ul>
+                </div>
+
+                <div class="explanation" id="explanation"></div>
+
+                <div class="buttons">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="previousQuestion()">前の問題</button>
+                    <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">次の問題</button>
+                </div>
+            </div>
+
+            <div class="result-screen" id="resultScreen">
+                <h2>🎉 お疲れ様でした！</h2>
+                <div class="result-score" id="finalScore"></div>
+                <div class="result-message" id="resultMessage"></div>
+                
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalQuestions"></div>
+                        <div class="stat-label">総問題数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="correctAnswers"></div>
+                        <div class="stat-label">正解数</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="accuracy"></div>
+                        <div class="stat-label">正答率</div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn btn-primary" onclick="restartQuiz()">もう一度挑戦</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "第106回 看護師国家試験 午前47問\n自動体外式除細動器＜AED＞による電気的除細動の適応となるのはどれか。",
+                options: ["心静止", "心房細動", "心室細動", "房室ブロック"],
+                correct: 2,
+                explanation: "心室細動は危機的な不整脈であり、AEDの適応となります。自動体外式除細動器（AED）の電気的除細動が適応となるのは、心室細動（VF）と、無脈性心室頻拍（無脈性VT）です。心静止は心臓からまったく電気が出ていない状態、心房細動は死に直結する不整脈ではなく、房室ブロックは心房と心室の電気的情報伝達がうまくいっていない状態で、いずれもAEDの適応になりません。"
+            },
+            {
+                question: "第102回 看護師国家試験 午後20問\nAEDの使用方法で正しいのはどれか。",
+                options: [
+                    "電極パッドは水で濡らしてから貼る",
+                    "電極パッドは心臓をはさむ位置に貼る",
+                    "通電時は四肢を押さえる",
+                    "通電直後は患者に触れない"
+                ],
+                correct: 1,
+                explanation: "電極パッドは心臓をはさむ位置に貼るのが正解です。心臓に効率よく電気を送るには2つの電極パッドで心臓をはさむようにする必要があります。電極パッドを貼る皮膚に水分があると効果が減弱します。通電時には患者に触れてはいけませんが、通電が終われば直後でも触れてよく、必要な救命処置を続けます。"
+            },
+            {
+                question: "第110回 歯科医師国家試験 A-7\nAEDによる除細動実施後に直ちに行うのはどれか。",
+                options: ["胸骨圧迫", "人工呼吸", "意識の確認", "頸動脈の触知", "AEDの電源オフ"],
+                correct: 0,
+                explanation: "AEDによる除細動実施後は、直ちに胸骨圧迫を再開します。電気ショック後、心拍を取り戻すために胸骨圧迫を再開する必要があります。"
+            },
+            {
+                question: "第106回 薬剤師国家試験 問200\n電気ショック後に行うべきことはどれか。",
+                options: [
+                    "呼吸が再開するまで手を触れずに待つ",
+                    "安全のためにAEDの電源を切る",
+                    "AEDの電極パッドを次の電気ショックに備えて交換する",
+                    "別のAEDを持ってくるように依頼する",
+                    "胸骨圧迫を再開する"
+                ],
+                correct: 4,
+                explanation: "電気ショック後、心拍を取り戻すために胸骨圧迫を再開する必要があります。救急隊員の指示があるまでAEDの電源を切らず、電極パッドも交換する必要はありません。AEDは繰り返し使用することが可能です。"
+            },
+            {
+                question: "第46回 理学療法士国家試験 午前50問\n自動体外式除細動器（AED）を用いた一次救命処置について正しいのはどれか。",
+                options: [
+                    "心肺停止を疑ったら、直ちに除細動を行う",
+                    "実施者は手袋を装着する必要がある",
+                    "成人と小児は同じ電極パットを使用する",
+                    "AEDによる解析時は患者に触れない",
+                    "除細動後は速やかに電極パッドをはがす"
+                ],
+                correct: 3,
+                explanation: "AEDによる解析時は患者に触れないのが正解です。触れていると感電します。AEDが到着するまでまず胸骨圧迫を行い、小児は小さいパッドを用い、除細動が成功しても再度心室細動になる場合があるのですぐには剥がしません。"
+            },
+            {
+                question: "第112回 看護師国家試験 午後42問\n成人に対する自動体外式除細動器〈AED〉の使用で正しいのはどれか。",
+                options: [
+                    "胸部が濡れている場合は電極パッドを貼る前に拭き取る",
+                    "電極パッドは左前胸部に並べて貼る",
+                    "心電図の解析中にも胸骨圧迫を継続する",
+                    "心拍が再開されたら電極パッドを直ちにはがす"
+                ],
+                correct: 0,
+                explanation: "胸部が濡れている場合は効果的な電気ショックが与えられなくなってしまうため、電極パッドを貼る前に拭き取ります。電極パッドは右胸の上方と左胸の下方の2箇所に貼り、心電図の解析中は胸骨圧迫は中断します。心拍が再開しても電極パッドは貼ったままにします。"
+            },
+            {
+                question: "第24回 歯科衛生士国家試験 午前110問\n成人の心肺蘇生（CPR）の胸骨圧迫で正しいのはどれか。2つ選べ。",
+                options: [
+                    "胸骨圧迫は片手で行う",
+                    "少なくとも1分間に100回行う",
+                    "胸骨圧迫50回に対し人工呼吸を2回行う",
+                    "AEDを装着するまで行う"
+                ],
+                correct: 1,
+                explanation: "正解は「少なくとも1分間に100回行う」と「AEDを装着するまで行う」です。この問題では1つ目の正解である「少なくとも1分間に100回行う」を選択してください。胸骨圧迫は両手で行い、1分間に100～120回のテンポで行います。"
+            },
+            {
+                question: "第71回 診療放射線技師国家試験 午後61問\n一次救命処置における胸骨圧迫について正しいのはどれか。",
+                options: [
+                    "剣状突起部を圧迫する",
+                    "1分間に60〜70回の圧迫を行う",
+                    "AED使用開始後は胸骨圧迫は不要である",
+                    "成人の場合、胸骨が5〜6cm沈む程度圧迫する",
+                    "2〜3分ごとに10秒以上中断して脈拍の有無を確認する"
+                ],
+                correct: 3,
+                explanation: "成人の場合、胸骨が5〜6cm沈む程度圧迫するが正解です。現在「6cmを超える過剰な圧迫を避け、約5cmの深さで行う」ことが推奨されています。剣状突起は圧迫せず、1分間に100回のテンポで、基本的には明らかな回復がみられない限りは継続します。"
+            },
+            {
+                question: "第16回 柔道整復師国家試験 午後169問\n自動体外式除細動器（ＡＥＤ）の使用上、誤りはどれか。",
+                options: [
+                    "使用されているＡＥＤが医療用具として薬事法上の承認を得ている",
+                    "放電ボタンを押すとき、対象者から離れなければならない",
+                    "使用者は医師か訓練を受けた看護師に限られる",
+                    "使用者が対象者の意識がないことを確認している"
+                ],
+                correct: 2,
+                explanation: "「使用者は医師か訓練を受けた看護師に限られる」が誤りです。AEDは一般市民でも使用できる医療機器です。2004年7月から、医師や看護師でない一般市民でもAEDを使用できるようになりました。"
+            },
+            {
+                question: "第45回 作業療法士国家試験 午前問題\n倒れている人を見つけたときに最初に行うのはどれか。",
+                options: [
+                    "自動体外式除細動器（AED）を取りに行く",
+                    "呼吸の有無を確認する",
+                    "大声で他の人を呼ぶ",
+                    "人工補助呼吸を行う",
+                    "意識を確認する（現在は反応の確認）"
+                ],
+                correct: 4,
+                explanation: "意識を確認することが、倒れている人を見つけたときに最初に行うことです。一次救命処置の手順は、①安全確認と感染防御→②意識状態の確認→③協力者を集める→④気道確保・呼吸の確認→⑤人工呼吸2回→⑥胸骨圧迫式心マッサージ→⑦AEDによる除細動の流れです。"
+            },
+            {
+                question: "第54回 理学療法士国家試験 午前問題\n成人に対する一次救命処置で正しいのはどれか。",
+                options: [
+                    "胸骨圧迫は1分間に100～120回のテンポで行う",
+                    "胸骨圧迫は胸骨が1 cm程度沈む強さで圧迫する",
+                    "AEDによる電気ショック後には胸骨圧迫を行わない",
+                    "人工呼吸（口対口呼吸）の吹込みは続けて10回以上行う",
+                    "胸骨圧迫をしながらAEDによる電気ショックを与える"
+                ],
+                correct: 0,
+                explanation: "胸骨圧迫は1分間に100～120回のテンポで行うのが正解です。胸が約5センチ程度沈むまで強く押し、1分間に100～120回の速さで繰り返し続けます。AEDによる電気ショック後は胸骨圧迫を再開します。"
+            },
+            {
+                question: "第118回 医師国家試験 D問題\n電気ショックが直ちに必要な心電図所見はどれか。",
+                options: [
+                    "心静止",
+                    "心房細動",
+                    "無脈性心室頻拍",
+                    "完全房室ブロック",
+                    "無脈性電気活動"
+                ],
+                correct: 2,
+                explanation: "無脈性心室頻拍が正解です。除細動器による電気ショックが有効な心停止は、心室細動・無脈性心室頻拍という心臓が痙攣をおこしているタイプの心停止です。心静止や無脈性電気活動には電気ショックは適応しません。"
+            },
+            {
+                question: "第46回 視能訓練士国家試験 午後問題\n自動体外式除細動器(AED)について正しいのはどれか。",
+                options: [
+                    "医師の指示が必要である",
+                    "電極パッドは皮膚に密着させる",
+                    "8歳未満の小児には使用できない",
+                    "電気ショック中も胸骨圧迫は継続する",
+                    "電気ショックを行えるのは1回のみである"
+                ],
+                correct: 1,
+                explanation: "電極パッドは皮膚に密着させるが正解です。AEDは医師の指示なしで一般市民も使用でき、小児にも使用可能です。電気ショック中は感電の恐れがあるため胸骨圧迫はできません。電気ショックは必要に応じて繰り返し行えます。"
+            },
+            {
+                question: "AEDの電極パッドを貼る正しい位置はどれか。",
+                options: [
+                    "両方とも左胸部に並べて貼る",
+                    "右胸の上方と左胸の下方",
+                    "両方とも右胸部に並べて貼る",
+                    "背中と胸の前面"
+                ],
+                correct: 1,
+                explanation: "電極パッドは右胸の上方と左胸の下方の2箇所に貼ります。心臓に効率よく電気を送るには2つの電極パッドで心臓をはさむようにする必要があります。"
+            },
+            {
+                question: "AED使用時に患者から離れなければならないのはどのタイミングか。",
+                options: [
+                    "電極パッドを貼るとき",
+                    "心電図を解析しているときと電気ショックを与えるとき",
+                    "電源を入れるとき",
+                    "胸骨圧迫を行っているとき"
+                ],
+                correct: 1,
+                explanation: "AEDによる心電図解析を行う時と電気ショックを行う時は、傷病者に触れないようにします。触れていると感電する可能性があります。通電が終われば直後でも触れてよく、必要な救命処置を続けます。"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let userAnswers = new Array(quizData.length).fill(null);
+        let answered = false;
+
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            document.getElementById('questionText').textContent = question.question;
+            document.getElementById('questionCounter').textContent = `問題 ${currentQuestion + 1}/${quizData.length}`;
+            document.getElementById('score').textContent = `正解数: ${score}`;
+            
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const li = document.createElement('li');
+                li.className = 'option';
+                li.innerHTML = `
+                    <div class="option-number">${index + 1}</div>
+                    <div>${option}</div>
+                `;
+                
+                if (userAnswers[currentQuestion] !== null) {
+                    li.classList.add('disabled');
+                    if (index === userAnswers[currentQuestion]) {
+                        li.classList.add('selected');
+                        if (index === question.correct) {
+                            li.classList.add('correct');
+                        } else {
+                            li.classList.add('incorrect');
+                        }
+                    }
+                    if (index === question.correct) {
+                        li.classList.add('correct');
+                    }
+                } else {
+                    li.onclick = () => selectAnswer(index);
+                }
+                
+                optionsList.appendChild(li);
+            });
+            
+            updateProgress();
+            updateButtons();
+            
+            const explanationDiv = document.getElementById('explanation');
+            if (userAnswers[currentQuestion] !== null) {
+                explanationDiv.innerHTML = `
+                    <h3>📝 解説</h3>
+                    <p>${question.explanation}</p>
+                `;
+                explanationDiv.classList.add('show');
+            } else {
+                explanationDiv.classList.remove('show');
+            }
+        }
+
+        function selectAnswer(index) {
+            if (userAnswers[currentQuestion] !== null) return;
+            
+            const question = quizData[currentQuestion];
+            userAnswers[currentQuestion] = index;
+            
+            if (index === question.correct) {
+                score++;
+            }
+            
+            loadQuestion();
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < quizData.length - 1) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / quizData.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateButtons() {
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            
+            if (currentQuestion === quizData.length - 1) {
+                document.getElementById('nextBtn').textContent = '結果を見る';
+            } else {
+                document.getElementById('nextBtn').textContent = '次の問題';
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('resultScreen').classList.add('show');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('finalScore').textContent = percentage + '%';
+            document.getElementById('totalQuestions').textContent = quizData.length;
+            document.getElementById('correctAnswers').textContent = score;
+            document.getElementById('accuracy').textContent = percentage + '%';
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '素晴らしい！完璧です！🎉';
+            } else if (percentage >= 70) {
+                message = 'よくできました！👏';
+            } else if (percentage >= 50) {
+                message = 'もう少し！頑張りましょう！💪';
+            } else {
+                message = '復習が必要です。もう一度挑戦！📚';
+            }
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            answered = false;
+            
+            document.getElementById('quizScreen').style.display = 'block';
+            document.getElementById('resultScreen').classList.remove('show');
+            
+            loadQuestion();
+        }
+
+        // 初期化
+        loadQuestion();
+    </script>
+</body>
+</html>
